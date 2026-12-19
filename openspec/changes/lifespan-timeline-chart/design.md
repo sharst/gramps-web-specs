@@ -47,13 +47,19 @@ Gramps Web's existing tree charts (Fan, Tree/Pedigree, Descendant, Hourglass, Re
 
 **Visual alignment with the other charts and the Timeline.** SVG font `'Inter var', 'Gramps Symbols', sans-serif` at 13px (minimum 12px); the axis overrides font family and size and uses weight 550, `--grampsjs-body-font-color-50` and 1.5px strokes, as `Timeline.js` does. Colours come from `categoricalColors` in `palette.js`, symbols from `symbols.js`. Name weight is 500 and date weight 350, as separate text elements on mobile. Headings use the normal label style.
 
-**Chart-specific strings.** The generation labels no longer reuse the generic `Parents` string; they use their own keys. Generations after "Great-grandparents" are labeled "2nd great-grandparents", "3rd great-grandparents", ... (not "Generation N"). Ordinal formatting has to work per language, so the label is a translatable key with an ordinal placeholder.
+**Strings (updated after the second review).** The generation labels are plain keys: "Parents" and "Children" are the Gramps strings, which translate correctly here, and "Central Person", "Grandparents", "Great-grandparents" and "Ancestors, generation %s" are frontend keys with no translation context. Ordinal fragments and "%s great-grandparents" were dropped, since a translator cannot translate fragments and languages that build these words differently (German "Ururgroßeltern") cannot translate the pattern. The earlier decision for chart-specific context keys is superseded. The next paragraph describes it and is kept only as history.
+
+**Chart-specific strings (superseded).** The generation labels no longer reuse the generic `Parents` string; they use their own keys. Generations after "Great-grandparents" are labeled "2nd great-grandparents", "3rd great-grandparents", ... (not "Generation N"). Ordinal formatting has to work per language, so the label is a translatable key with an ordinal placeholder.
 
 **Controls clearance from measurement.** The top padding that keeps the first row clear of the controls comes from the measured height of those controls, not from 112px.
 
 **Accessibility.** Bars are focusable, have a role and an accessible name, and Enter selects. The SVG sets `direction="ltr"`.
 
 **Scroll to the central person on open.** The central person is the last row, so the container scrolls to it when the chart opens.
+
+**Close child markers.** Where the next marker on a bar is closer than the width of a label, only the birth symbol is drawn, and the age moves to the title of the symbol. A name label is also an interaction target, so people without a bar can be reached. The labels do not depend on the zoom, so they are drawn once, which also keeps their focus.
+
+**Keyboard focus.** The chart rebuilds its SVG when its data or labels change. The component notes which bar or name has focus before an update and focuses the same element afterwards.
 
 ## Risks / Trade-offs
 

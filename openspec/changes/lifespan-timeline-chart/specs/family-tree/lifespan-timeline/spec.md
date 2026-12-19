@@ -25,7 +25,7 @@ The Lifespans tab SHALL show the selected person and their ancestors up to the "
 - **THEN** the chart refetches and redraws showing that many ancestor generations
 
 ### Requirement: Generation clustering
-Ancestors SHALL be grouped into one visual cluster per generation, ordered from the oldest generation at the top to the selected person at the bottom. Each cluster except the selected person's own row SHALL be preceded by a dashed divider line and a label naming the generation, using translation keys specific to this chart. The selected person's own row is labeled "Central Person".
+Ancestors SHALL be grouped into one visual cluster per generation, ordered from the oldest generation at the top to the selected person at the bottom. Each cluster except the selected person's own row SHALL be preceded by a dashed divider line and a label naming the generation. The selected person's own row is labeled "Central Person", and the central person's children, shown below them, are labeled "Children".
 
 #### Scenario: Multiple ancestors in the same generation stay together
 - **WHEN** a person has two or more recorded grandparents
@@ -33,15 +33,19 @@ Ancestors SHALL be grouped into one visual cluster per generation, ordered from 
 
 #### Scenario: Label sequence
 - **WHEN** generation labels are shown from the selected person upward
-- **THEN** they read "Parents", "Grandparents", "Great-grandparents", "2nd great-grandparents", "3rd great-grandparents", and so on
+- **THEN** they read "Parents", "Grandparents", "Great-grandparents", "Ancestors, generation 4", "Ancestors, generation 5", and so on
 
-#### Scenario: Chart-specific strings and heading style
+#### Scenario: Plain translation keys
 - **WHEN** a generation label is shown
-- **THEN** it comes from a key specific to this chart, not the generic Gramps string `Parents` (which may be translated differently elsewhere), and is set in the normal chart label style, not uppercase or letter-spaced
+- **THEN** it is a complete string that a translator can translate as a whole, without fragments such as ordinal suffixes or a "%s great-grandparents" pattern, which languages that build these words differently cannot translate; "Parents" and "Children" are the Gramps strings, which translate correctly here, and "Central Person", "Grandparents", "Great-grandparents" and "Ancestors, generation %s" are plain frontend keys with no translation context
+
+#### Scenario: Heading style
+- **WHEN** a generation label is shown
+- **THEN** it is set in the normal chart label style, not uppercase or letter-spaced
 
 #### Scenario: Generation label beyond great-grandparents
 - **WHEN** the configured depth reaches a fourth or later ancestor generation
-- **THEN** its divider label is the ordinal count of "great" followed by "-grandparents" (fourth generation: "2nd great-grandparents", fifth: "3rd great-grandparents", ...), never a generic "Generation N" label
+- **THEN** its divider label is "Ancestors, generation N" with N the number of the generation, counting the parents as generation 1
 
 ### Requirement: Lifespan bar rendering
 Each person with at least one known birth or death date SHALL be drawn as a horizontal bar spanning their lifetime on the shared time axis, using the same neutral background used for person boxes in the other tree charts, with a single colored line along the bottom of the bar indicating the person's recorded sex using the app's existing sex-color convention.
@@ -61,6 +65,14 @@ Each person with at least one known birth or death date SHALL be drawn as a hori
 #### Scenario: Ages are computed from full dates
 - **WHEN** an age is shown (age at death, current age, a parent's age at a child's birth, a marriage age)
 - **THEN** it is computed from the complete dates, so it is one year lower if the birthday had not yet been reached in the reference year
+
+#### Scenario: Approximate ages are marked
+- **WHEN** an age is computed from a birth or death date that fades (an "about", estimated, "before", "after", range or span date)
+- **THEN** the age is shown with a leading "~"
+
+#### Scenario: Years of a person without any date
+- **WHEN** a person has no birth date and no death date
+- **THEN** no years are shown next to the name (not "?–", which reads as living)
 
 #### Scenario: Deceased person's bar ends at death
 - **WHEN** a person has a recorded death date
@@ -83,6 +95,10 @@ A person's bar SHALL show a marker at each recorded marriage date (if within the
 #### Scenario: Marriage marker shown
 - **WHEN** a person has a family with a recorded marriage date that falls within their own lifespan
 - **THEN** a marriage marker is drawn on their bar at that date
+
+#### Scenario: Close child-birth markers show no age
+- **WHEN** the birth markers of several children on one parent's bar are so close that their age labels would overlap
+- **THEN** only the birth symbol is shown where the next marker is too close, and the parent's age at that birth is available on hover (as the title of the symbol, with the child's name)
 
 #### Scenario: Child-birth marker shown
 - **WHEN** one of a person's children is also displayed in the chart with a known birth date falling within the parent's bar
@@ -119,11 +135,15 @@ When a person has a death date but no birth date at all, the bar SHALL span a si
 - **THEN** their bar's only visible span is the 50 years after that birth date, fully solid at the birth date and fully transparent 50 years after it
 
 ### Requirement: No bar when neither date is known
-When a person has neither a birth date nor a death date recorded, no bar SHALL be drawn for them, while their row (name, generation cluster position, and any connector lines to displayed children) SHALL still appear.
+When a person has neither a birth date nor a death date recorded, no bar SHALL be drawn for them, while their row (name, generation cluster position, and any connector lines to displayed children) SHALL still appear. The name label SHALL select the person on click and show the person preview on hover, so that a person without a bar can still be reached.
 
 #### Scenario: Ancestor with no dated events
 - **WHEN** a person in the displayed ancestor set has no birth or death event with a usable date
 - **THEN** their name still appears in its row, and a connector line to any displayed child still reaches that row, but no lifespan bar is drawn
+
+#### Scenario: Name of a person without a bar is clickable and focusable
+- **WHEN** a user clicks the name of a person without a bar, or focuses it with the keyboard and presses Enter
+- **THEN** the chart re-centers on that person, like a click on a bar; names of people with a bar are also clickable, but only the bar takes keyboard focus
 
 ### Requirement: Zoom, pan, and navigation
 The chart's time axis SHALL support zooming and panning by mouse drag, Ctrl/⌘ + wheel and zoom buttons, and keep its zoom level when the chart redraws. Clicking a bar SHALL select that person, and hovering SHALL show the person preview.
@@ -143,6 +163,10 @@ The chart's time axis SHALL support zooming and panning by mouse drag, Ctrl/⌘ 
 #### Scenario: Touch devices
 - **WHEN** a user uses a touch device
 - **THEN** touch gestures do not pan or zoom the axis (see the following requirement), but the zoom buttons work
+
+#### Scenario: Ctrl/⌘ wheel at the zoom limit
+- **WHEN** a user turns the wheel with Ctrl/⌘ over the chart while it is zoomed fully in or fully out
+- **THEN** the chart absorbs the event, and the browser does not zoom the whole page
 
 #### Scenario: Zoom buttons
 - **WHEN** a user presses a zoom in/out button of the chart
@@ -239,9 +263,20 @@ Bars SHALL be keyboard-focusable and have a role, and the SVG SHALL set `directi
 - **WHEN** a user tabs through the chart
 - **THEN** each bar receives focus in turn, exposes a role and an accessible name, and Enter selects it like a click
 
+### Requirement: Keyboard focus survives redraws
+When the chart is rebuilt (for example when the marriage dates arrive after the first draw), the element that had keyboard focus, a bar or a name, SHALL get focus back in the rebuilt chart.
+
+#### Scenario: Focused bar during a data update
+- **WHEN** a bar has keyboard focus and the chart is redrawn
+- **THEN** the same person's bar has keyboard focus afterwards
+
 ### Requirement: Controls clearance
 The space reserved above the first row for the controls and the selected-person chip SHALL be derived from the measured height of those controls, not from a hard-coded value.
 
 #### Scenario: Controls change height
 - **WHEN** the controls wrap onto another line or change size
 - **THEN** the top padding follows, and the first row stays clear of the controls
+
+#### Scenario: Selected person appears after the first draw
+- **WHEN** the selected-person chip is rendered only after the chart (once the person has loaded)
+- **THEN** its height is taken into account as soon as it appears

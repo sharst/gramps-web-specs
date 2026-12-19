@@ -98,6 +98,21 @@ Each item implements the matching requirement in the spec; code references are t
 - [x] 10.26 Unit tests for the date logic (`test/unit/lifespanChart.test.js`, 22 tests): ages from full dates, date extents, bar fades
 - [x] 10.25 Committed (0d333a62) and pushed the review changes, replied to David on PR #1389
 
+## 11. Second review round (PR #1389, 2026-12-19)
+
+- [x] 11.1 Use plain `_('Parents')` and `_('Children')`; drop the "Lifespan chart" context; plain keys "Central Person", "Grandparents", "Great-grandparents" in `lang/en.json`, and remove the context keys
+- [x] 11.2 Replace the ordinal fragments and "%s great-grandparents" by the complete string "Ancestors, generation %s"
+- [x] 11.3 Several children born close together: show only the birth symbol where age labels would collide; the age as the title of the symbol (with the child's name)
+- [x] 11.4 Show "~" before ages from before/after/range/span dates (`LifespanChart.js` ~L753)
+- [x] 11.5 Make names clickable (select, hover preview); focusable only for people without a bar; draw the labels once, not every frame
+- [x] 11.6 Absorb Ctrl/⌘ + wheel at the zoom limits, so the browser does not zoom the page
+- [x] 11.7 Move `renderLifespanZoomControls` away from the comment of `renderConnectionControls` in `treeChartDefinitions.js`
+- [x] 11.8 Restore keyboard focus after the chart is rebuilt
+- [x] 11.9 No years for a person without birth and death dates, instead of "?–"
+- [x] 11.10 Observe `#selected-person` for the top padding when it appears later
+- [x] 11.11 Unit tests where logic is pure (`isUncertain`); lint, prettier, typecheck and tests pass (2605); checked in the browser (close child markers, name click, no years, focus restored)
+- [ ] 11.12 Commit and push the code, reply to David on PR #1389
+
 ## Workflow follow-up
 
 - This is a prototype PR under active maintainer discussion, not yet scheduled to merge — do not archive this change until PR #1389 actually merges into `gramps-project/gramps-web:main`.
