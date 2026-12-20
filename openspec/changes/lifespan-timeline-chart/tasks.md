@@ -111,7 +111,7 @@ Each item implements the matching requirement in the spec; code references are t
 - [x] 11.9 No years for a person without birth and death dates, instead of "?–"
 - [x] 11.10 Observe `#selected-person` for the top padding when it appears later
 - [x] 11.11 Unit tests where logic is pure (`isUncertain`); lint, prettier, typecheck and tests pass (2605); checked in the browser (close child markers, name click, no years, focus restored)
-- [ ] 11.12 Commit and push the code, reply to David on PR #1389
+- [x] 11.12 Committed (e51a0ca1) and pushed the code, replied to David on PR #1389
 
 ## Workflow follow-up
 
