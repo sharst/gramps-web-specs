@@ -1,10 +1,10 @@
-# Spec Delta
+# lifespan-timeline Specification
 
 ## Purpose
 
 Lets a user see their ancestors' lifespans plotted on one shared time axis, so overlapping lives, generation gaps, and ages at key family events are visible at a glance.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Lifespans tab in the Family Tree view
 The Family Tree view SHALL offer a "Lifespans" tab alongside its existing Ancestor Tree, Descendant Tree, Hourglass Graph, Relationship Graph, and Fan Chart tabs.
@@ -14,11 +14,11 @@ The Family Tree view SHALL offer a "Lifespans" tab alongside its existing Ancest
 - **THEN** a "Lifespans" tab is shown in the tab bar and can be selected
 
 ### Requirement: Ancestor scope
-The Lifespans tab SHALL show the selected person and their ancestors up to the "Max Ancestor Generations" setting shared with the other tree-chart tabs. It SHALL NOT include descendants other than the selected person.
+The Lifespans tab SHALL show the selected person and their ancestors up to the "Max Ancestor Generations" setting shared with the other tree-chart tabs. It SHALL also show the selected person's children as one descendant generation, but SHALL NOT show further descendants.
 
 #### Scenario: Default depth
 - **WHEN** a user opens the Lifespans tab without having changed the preference before
-- **THEN** the selected person, their parents, and their grandparents are shown (3 ancestor generations by default)
+- **THEN** the selected person and three ancestor generations are shown: their parents, grandparents, and great-grandparents
 
 #### Scenario: Changing the depth
 - **WHEN** a user changes "Max Ancestor Generations" in the tab's Preferences dialog
@@ -67,16 +67,20 @@ Each person with at least one known birth or death date SHALL be drawn as a hori
 - **THEN** it is computed from the complete dates, so it is one year lower if the birthday had not yet been reached in the reference year
 
 #### Scenario: Approximate ages are marked
-- **WHEN** an age is computed from a birth or death date that fades (an "about", estimated, "before", "after", range or span date)
-- **THEN** the age is shown with a leading "~"
+- **WHEN** a death or current age is computed from a birth or death date that fades (an "about", estimated, "before", "after", range or span date)
+- **THEN** the age is shown with a leading "~"; a parent's age at a child's birth is currently shown without this prefix
 
 #### Scenario: Years of a person without any date
 - **WHEN** a person has no birth date and no death date
 - **THEN** no years are shown next to the name (not "?–", which reads as living)
 
 #### Scenario: Deceased person's bar ends at death
-- **WHEN** a person has a recorded death date
+- **WHEN** a person has recorded birth and death dates
 - **THEN** their bar ends at that date with a rounded right end and a gravestone marker showing their age at death
+
+#### Scenario: Birth date unknown, death date known
+- **WHEN** a person has a recorded death date but no usable birth date
+- **THEN** their bar ends at the death date without an age or a death marker
 
 ### Requirement: Parent-child connector lines
 For every parent-child relationship among the displayed people, a dashed vertical line SHALL connect the parent's bar to the child's bar at the child's birth date, touching the border of each bar that actually faces the other rather than crossing through either bar's interior.
@@ -86,23 +90,28 @@ For every parent-child relationship among the displayed people, a dashed vertica
 - **THEN** one connector line is drawn from each parent's bar to the child's bar, each starting and ending exactly at the two bars' facing borders
 
 #### Scenario: Line does not visibly cross an unrelated bar
-- **WHEN** a connector line's vertical path would otherwise pass behind a third person's bar that sits between the two connected rows
-- **THEN** that bar visually occludes the portion of the line behind it, so the line does not appear to run through it
+- **WHEN** a connector line's vertical path passes behind a third person's bar that sits between the two connected rows
+- **THEN** the solid part of that bar occludes the line; the line may remain visible through faded portions
 
 ### Requirement: Marriage and child-birth markers
-A person's bar SHALL show a marker at each recorded marriage date (if within the bar's span) and, for each of their children shown in the chart, a marker at that child's birth date together with the parent's age at the time, both drawn inside the bar rather than above or below it.
+A person's bar SHALL show a marker for the first recorded marriage event in each family when its date falls within the bar's span. For each of their children shown in the chart with a birth date inside the bar, it SHALL show a birth marker and, when calculable, the parent's age.
 
 #### Scenario: Marriage marker shown
 - **WHEN** a person has a family with a recorded marriage date that falls within their own lifespan
+- **AND** that marriage is the first marriage event in the family's event list
 - **THEN** a marriage marker is drawn on their bar at that date
+
+#### Scenario: Several marriage events in one family
+- **WHEN** a family has more than one marriage event
+- **THEN** only the first marriage event is considered for a marker, and no marker is drawn for that family if that event has no usable date
 
 #### Scenario: Close child-birth markers show no age
 - **WHEN** the birth markers of several children on one parent's bar are so close that their age labels would overlap
-- **THEN** only the birth symbol is shown where the next marker is too close, and the parent's age at that birth is available on hover (as the title of the symbol, with the child's name)
+- **THEN** only the birth symbol is shown where the next marker is too close, and its hover title shows the child's name and, when calculable, the parent's age at that birth
 
 #### Scenario: Child-birth marker shown
 - **WHEN** one of a person's children is also displayed in the chart with a known birth date falling within the parent's bar
-- **THEN** a marker and the parent's age at that date are drawn on the parent's bar, inside its bounds
+- **THEN** a marker is drawn on the parent's bar, inside its bounds, and the parent's age at that date is shown when calculable and there is room
 
 ### Requirement: Fading for approximate dates
 When a birth or death date is recorded with Gramps' "about" modifier or "estimated" quality, the bar SHALL fade across a 50-year window centered on that date (25 years either side) instead of showing a hard edge there. When both the birth and death dates are approximate, the bar SHALL fade in from 25 years before the birth date to the midpoint between birth and death, then fade out from that midpoint to 25 years after the death date.
@@ -124,15 +133,19 @@ When a birth or death date is recorded with Gramps' "about" modifier or "estimat
 - **THEN** the bar fades in from 25 years before the birth date toward the birth-death midpoint, and fades out from that midpoint to 25 years after the death date, with no fully solid span
 
 ### Requirement: Fading when only one date is known
-When a person has a death date but no birth date at all, the bar SHALL span a single 50-year window ending at the death date, fading in from fully transparent at the start of that window to fully solid at the death date. When a person has a birth date but no death date at all, the mirror SHALL apply: the bar spans a 50-year window starting at the birth date, fading out to fully transparent by its end.
+When only one exact endpoint is known for a person not treated as living, the bar SHALL fade across a 50-year window extending from that endpoint. A person born at most 100 years ago with no death event is treated as living instead.
 
 #### Scenario: Death known, birth unknown
-- **WHEN** a person has no recorded birth event but a recorded death date
+- **WHEN** a person has no usable birth date but an exact death date
 - **THEN** their bar's only visible span is the 50 years before that death date, fully solid at the death date and fully transparent 50 years before it
 
 #### Scenario: Birth known, death unknown
-- **WHEN** a person has a recorded birth date but no recorded death event or date
+- **WHEN** a person has an exact birth date and no usable death date, and either has an undated death event or was born more than 100 years ago
 - **THEN** their bar's only visible span is the 50 years after that birth date, fully solid at the birth date and fully transparent 50 years after it
+
+#### Scenario: Recent birth with no death event
+- **WHEN** a person has a birth date at most 100 years ago and no recorded death event
+- **THEN** they are treated as living and their bar extends to the current date
 
 ### Requirement: No bar when neither date is known
 When a person has neither a birth date nor a death date recorded, no bar SHALL be drawn for them, while their row (name, generation cluster position, and any connector lines to displayed children) SHALL still appear. The name label SHALL select the person on click and show the person preview on hover, so that a person without a bar can still be reached.
@@ -156,9 +169,9 @@ The chart's time axis SHALL support zooming and panning by mouse drag, Ctrl/⌘ 
 - **WHEN** a user turns the mouse wheel over the chart, without or with Ctrl/⌘
 - **THEN** without the modifier the container or page scrolls, and with it the time axis zooms
 
-#### Scenario: Keyboard zoom
-- **WHEN** the axis is built on the shared `ChartCanvas`/`ChartViewport`
-- **THEN** it gets keyboard zoom from them; otherwise the zoom buttons are the minimum
+#### Scenario: Keyboard-accessible zoom controls
+- **WHEN** a user navigates the chart controls using a keyboard
+- **THEN** the zoom-in and zoom-out controls can be focused and activated to zoom the time axis
 
 #### Scenario: Touch devices
 - **WHEN** a user uses a touch device
@@ -188,11 +201,11 @@ On touch devices, the chart SHALL NOT intercept touch gestures for its own zoom/
 - **THEN** the container scrolls vertically as a normal native scroll, uninterrupted by the chart's own interaction handling
 
 ### Requirement: Mobile layout
-On viewports narrower than 560px, each row SHALL show the person's name and birth-death years on a single line above their bar, and the bar SHALL span the full available width, instead of the fixed left-hand name column used on wider viewports.
+When the chart container is narrower than 560px, each row SHALL show the person's name and birth-death years on a single line above their bar, and the bar SHALL span the available width, instead of using a fixed left-hand name column.
 
-#### Scenario: Name and years are separate text elements
+#### Scenario: Name and years fit the available space
 - **WHEN** the mobile layout is shown
-- **THEN** the name (weight 500) and the years (weight 350, lighter colour) are separate text elements, not one bold string, and a name too long for the line is shortened the way `personCard.js` shortens names, so the line never runs off the screen
+- **THEN** the name and years are visually distinct, and a name too long for the available space is shortened so the line does not run off the screen
 
 #### Scenario: Narrow viewport reflows the row
 - **WHEN** the chart is rendered in a container narrower than 560px
@@ -210,32 +223,25 @@ The chart SHALL be fully visible within its container's width at every supported
 - **THEN** the chart does not render at a placeholder width that could later clip or overflow once the real width is measured
 
 ### Requirement: Pedigree collapse
-Rows and bars SHALL be keyed by tree position (`node.id`), not by person handle, so that a person who appears more than once in the ancestor tree (pedigree collapse) is drawn once per appearance.
+Each appearance of a person in the displayed family tree SHALL have its own row and bar, so that a person reached through multiple family relationships is represented once per tree position.
 
 #### Scenario: Same ancestor reached by two paths
 - **WHEN** a person appears twice in the displayed ancestor tree
 - **THEN** the chart shows two name rows, each with its own bar and its own connector lines, not two name rows with a single bar
 
-### Requirement: Long names
-Names in the left column SHALL be shortened the way `personCard.js` does when they do not fit the column width, so that they never run over the bars.
-
-#### Scenario: Name wider than the column
-- **WHEN** a person's name is wider than the 220px name column
-- **THEN** the name is shortened and does not overlap the person's bar or any other row
-
 ### Requirement: Start at the central person
 When the chart opens, it SHALL scroll its container so that the selected (central) person's row is visible.
 
-#### Scenario: Tall chart opens at the bottom
+#### Scenario: Tall chart opens at the central person
 - **WHEN** the chart has more generations than fit on screen and is opened
-- **THEN** the central person's row (the last row) is in view without scrolling
+- **THEN** the central person's row is in view without scrolling, even when children are shown below it
 
 ### Requirement: Children of the central person
-The chart SHALL show the central person's children as one descendant generation of rows below the central person, like the hourglass chart, fetched with `treeRules(grampsId, ancestors + 1, 2)`. A separate descendants setting MAY control this.
+The chart SHALL show the central person's children as one descendant generation of rows below the central person. A separate descendants setting MAY control this.
 
 #### Scenario: Children shown below the central person
 - **WHEN** the selected person has children
-- **THEN** each child is drawn as a row below the central person's row with a bar, under its own divider label, and connector lines link them to their parents' bars
+- **THEN** each child is drawn as a row below the central person's row under a "Children" divider, with a bar when a usable birth or death date exists and a connector to the central person when the child's birth date is known
 
 ### Requirement: Visual consistency with other charts
 The chart SHALL follow the visual conventions of the other tree charts and the Timeline.
@@ -246,15 +252,15 @@ The chart SHALL follow the visual conventions of the other tree charts and the T
 
 #### Scenario: Axis styling matches the Timeline
 - **WHEN** the time axis is drawn
-- **THEN** its font family and size are overridden as in `Timeline.js` (not left at the d3 defaults of `sans-serif`/10), tick text has weight 550, ticks and labels use `--grampsjs-body-font-color-50`, and strokes are 1.5px
+- **THEN** its font family, size, weight, text color, and stroke weight match the application's established timeline styling
 
 #### Scenario: Event colours
 - **WHEN** event markers are coloured
-- **THEN** the colours come from the shared `categoricalColors` in `palette.js`, as the Timeline does since #1700
+- **THEN** the colours follow the application's shared chart palette
 
 #### Scenario: Symbols
 - **WHEN** a birth, death or marriage marker is drawn
-- **THEN** it uses the symbol set from `symbols.js` with the Gramps Symbols font (birth and death symbols, ⚭ for marriage), not MDI icons or "∞"
+- **THEN** it uses the application's established chart symbols, including ⚭ for marriage
 
 ### Requirement: Accessibility and text direction
 Bars SHALL be keyboard-focusable and have a role, and the SVG SHALL set `direction="ltr"`, as the other charts do.
